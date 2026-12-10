@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Celebria Studio — Keyframe Animations & Reduced Motion Rules
+   ========================================================================== */
+
+.anim-star,
+.tree-star-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starPulse 3.6s ease-in-out infinite;
+}
+
+.anim-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gentleFloat 4.2s ease-in-out infinite;
+}
+
+.anim-flame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: flameFlicker 2.2s ease-in-out infinite;
+}
+
+.anim-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 46s linear infinite;
+}
+
+.bulb {
+  filter: drop-shadow(0 0 6px currentColor);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bulb-a { animation: bulbPulseA 2.4s ease-in-out infinite; }
+.bulb-b { animation: bulbPulseB 2.8s ease-in-out infinite; }
+.bulb-c { animation: bulbPulseC 3.1s ease-in-out infinite; }
+
+.sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkleTwinkle 3s ease-in-out infinite;
+}
+
+.sparkle.s2 { animation-delay: 1s; }
+.sparkle.s3 { animation-delay: 1.9s; }
+
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(20px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fadeUpSoft {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes skyTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes garlandGlow {
+  0%, 100% { opacity: 0.52; transform: translate(-50%, 0) scale(0.94); }
+  50% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+}
+
+@keyframes starPulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 224, 130, 0.55)); opacity: 0.92; }
+  50% { filter: drop-shadow(0 0 20px rgba(255, 236, 170, 0.95)); opacity: 1; }
+}
+
+@keyframes haloBreath {
+  0%, 100% { transform: scale(0.95); opacity: 0.72; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.94; }
+  50% { transform: scaleY(1.06) scaleX(0.96); opacity: 1; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bulbPulseA {
+  0%, 100% { opacity: 0.45; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes bulbPulseB {
+  0%, 100% { opacity: 1; transform: scale(1.15); }
+  50% { opacity: 0.42; transform: scale(0.86); }
+}
+
+@keyframes bulbPulseC {
+  0%, 100% { opacity: 0.65; transform: scale(0.94); }
+  40% { opacity: 1; transform: scale(1.2); }
+  75% { opacity: 0.4; transform: scale(0.84); }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.65) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

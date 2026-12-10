@@ -3,137 +3,293 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Send a Little Christmas Magic — Personalized Animated Christmas Card</title>
-  <meta name="description" content="Create and share a personalized animated Christmas greeting card in seconds with falling snow, glowing Christmas lights, and a custom holiday message.">
+  <title>Celebria — Make Every Celebration Special | Personalized Animated Greeting Cards</title>
+  <meta name="description" content="Create and share personalized animated greeting cards for 23+ festivals and special celebrations—Christmas, Diwali, Eid al-Adha, Birthdays, Weddings, New Year's & more.">
   <meta name="theme-color" content="#050b1a">
 
   <!-- Open Graph / Social Sharing Metadata -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Send a Little Christmas Magic — Personalized Christmas Card">
-  <meta property="og:description" content="Create a bespoke, animated Christmas greeting card with falling snow, glowing lights, and a shareable link in seconds.">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Send a Little Christmas Magic — Personalized Christmas Card">
-  <meta name="twitter:description" content="Create a bespoke, animated Christmas greeting card with falling snow and glowing lights.">
+  <meta property="og:title" content="Celebria — Personalized Animated Festival &amp; Celebration Cards">
+  <meta property="og:description" content="Choose from 23 festivals and personal occasions, customize your message, and share a bespoke animated greeting card link instantly.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Celebria — Make Every Celebration Special">
+  <meta name="twitter:description" content="Create bespoke animated greeting cards for Christmas, Diwali, Eid, Birthdays, Weddings, and 20+ occasions in seconds.">
 
-  <!-- Inline SVG Favicon (zero extra HTTP requests / works on any GitHub Pages subpath) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308122b'/%3E%3Cpath d='M32 10l3.2 7.5 8.1.7-6.1 5.3 1.9 7.9L32 27.2l-7.1 4.2 1.9-7.9-6.1-5.3 8.1-.7z' fill='%23f5cc6c'/%3E%3Cpath d='M32 24l15 24H17z' fill='%2318634a'/%3E%3Crect x='29' y='48' width='6' height='7' rx='1' fill='%23784a28'/%3E%3C/svg%3E">
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308122b'/%3E%3Cpath d='M32 10l4.6 13.4L50 28l-13.4 4.6L32 46l-4.6-13.4L14 28l13.4-4.6z' fill='%23f5cc6c'/%3E%3Ccircle cx='49' cy='16' r='3.5' fill='%23ff7d8d'/%3E%3Ccircle cx='16' cy='48' r='3' fill='%236ce8b2'/%3E%3C/svg%3E">
 
   <!-- Google Fonts: Poppins & Great Vibes -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./style.css">
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
 </head>
-<body>
-  <!-- Ambient Night Sky Backdrop & Snowfall Canvas -->
-  <div class="sky-backdrop" aria-hidden="true">
+<body data-occasion="christmas" data-view="home">
+  <!-- Ambient Sky Backdrop, Auroras & Particle Canvas -->
+  <div class="sky-backdrop" id="sky-backdrop" aria-hidden="true">
     <div class="aurora aurora-left"></div>
     <div class="aurora aurora-right"></div>
+    <div class="pattern-overlay" id="pattern-overlay"></div>
     <div class="starfield" id="starfield"></div>
-    <canvas id="snow-canvas"></canvas>
+    <canvas id="particle-canvas"></canvas>
   </div>
 
-  <!-- Top Festive Fairy Light Garland -->
-  <header class="light-garland" aria-hidden="true">
+  <!-- Top Decorative Fairy Light Garland (active on festive/card scenes) -->
+  <div class="light-garland" id="light-garland" aria-hidden="true">
     <svg class="garland-svg" viewBox="0 0 1200 72" preserveAspectRatio="none">
       <path class="garland-wire" d="M0,12 Q150,52 300,14 Q450,52 600,14 Q750,52 900,14 Q1050,52 1200,12" fill="none" />
     </svg>
     <ul class="garland-bulbs" id="garland-bulbs"></ul>
+  </div>
+
+  <!-- Responsive Navigation Bar -->
+  <header class="site-header" id="site-header">
+    <nav class="site-nav container" aria-label="Main navigation">
+      <a href="#home" class="brand-link" id="brand-home-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-text">Celebria <span class="brand-tag">Studio</span></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <div class="nav-menu" id="nav-menu">
+        <a href="#occasions-section" class="nav-link" data-nav="occasions">Explore Occasions</a>
+        <a href="#featured-section" class="nav-link" data-nav="featured">Featured Designs</a>
+        <button type="button" class="btn-nav-cta" id="nav-create-btn">Create Your Card</button>
+      </div>
+    </nav>
   </header>
 
-  <main class="app-shell">
-    <!-- ==================== COMPOSER VIEW (LANDING PAGE) ==================== -->
-    <section id="composer-view" class="view composer-view" aria-labelledby="hero-heading">
-      <div class="composer-container">
-        <div class="composer-header">
-          <div class="emblem-badge" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L14.4 8.2L21 8.8L16 13.1L17.5 19.6L12 16.1L6.5 19.6L8 13.1L3 8.8L9.6 8.2L12 2Z" fill="url(#badgeGold)" />
-              <defs>
-                <linearGradient id="badgeGold" x1="3" y1="2" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#FFF0B8" />
-                  <stop offset="1" stop-color="#D99B38" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <span>Holiday Edition</span>
+  <main class="app-main">
+    <!-- ==================== 1. HOMEPAGE VIEW ==================== -->
+    <div id="home-view" class="view-section">
+      <!-- Hero Banner -->
+      <section class="hero-section container" aria-labelledby="hero-heading">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-pill">
+              <span class="pill-dot" aria-hidden="true"></span>
+              <span>23 Handcrafted Festivals &amp; Celebrations</span>
+            </div>
+            <h1 id="hero-heading" class="hero-title">
+              Make Every <span class="title-script">Celebration</span> Special
+            </h1>
+            <p class="hero-subtitle">
+              Create beautiful personalized greeting cards for every festival and special moment.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-primary" id="hero-create-btn">
+                <span class="btn-shine" aria-hidden="true"></span>
+                <span>Create Your Card</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <a href="#occasions-section" class="btn-ghost" id="hero-explore-link">Explore All Occasions</a>
+            </div>
+            <div class="hero-trust-row">
+              <span>Instant Shareable Link</span>
+              <span class="trust-sep" aria-hidden="true">&bull;</span>
+              <span>WhatsApp &amp; PNG Export</span>
+              <span class="trust-sep" aria-hidden="true">&bull;</span>
+              <span>No Sign-Up Required</span>
+            </div>
           </div>
 
-          <h1 id="hero-heading" class="hero-title">
-            Send a Little <span class="title-script">Christmas Magic</span>
-          </h1>
-          <p class="hero-subtitle">Create a personalized Christmas greeting in seconds.</p>
+          <!-- Interactive Live Theme Preview Showcase -->
+          <div class="hero-showcase" aria-label="Interactive card theme preview">
+            <div class="showcase-tabs" role="tablist" aria-label="Preview featured occasions" id="hero-preview-tabs"></div>
+            <div class="showcase-card-stage" id="hero-preview-card"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Greeting Card Designs -->
+      <section id="featured-section" class="featured-section container" aria-labelledby="featured-heading">
+        <div class="section-heading-row">
+          <div>
+            <span class="section-eyebrow">Curated Highlights</span>
+            <h2 id="featured-heading" class="section-title">Featured Greeting Card Designs</h2>
+          </div>
+          <p class="section-note">Select any signature design to customize it in seconds.</p>
+        </div>
+        <div class="featured-grid" id="featured-grid"></div>
+      </section>
+
+      <!-- Explore All Occasions -->
+      <section id="occasions-section" class="occasions-section container" aria-labelledby="occasions-heading">
+        <div class="section-heading-row occasions-header-bar">
+          <div>
+            <span class="section-eyebrow">12 Festivals &bull; 11 Personal Celebrations</span>
+            <h2 id="occasions-heading" class="section-title">Explore All Occasions</h2>
+          </div>
+
+          <div class="occasions-controls">
+            <div class="search-box">
+              <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+                <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <label for="occasion-search" class="sr-only">Search occasions</label>
+              <input
+                type="search"
+                id="occasion-search"
+                class="search-input"
+                placeholder="Search occasions (e.g., Diwali, Birthday, Eid)..."
+                autocomplete="off"
+              >
+            </div>
+          </div>
         </div>
 
-        <div class="composer-grid">
-          <!-- Decorative Preview Stage on Desktop -->
-          <aside class="composer-showcase" aria-hidden="true">
-            <div class="showcase-halo"></div>
-            <svg class="mini-tree-svg" viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="miniGlow" cx="50%" cy="45%" r="50%">
-                  <stop offset="0%" stop-color="#FFE69D" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#FFE69D" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="miniPine1" x1="140" y1="54" x2="140" y2="155" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#22795A" />
-                  <stop offset="1" stop-color="#0D3D2E" />
-                </linearGradient>
-                <linearGradient id="miniPine2" x1="140" y1="115" x2="140" y2="215" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#1E6F52" />
-                  <stop offset="1" stop-color="#0A3326" />
-                </linearGradient>
-                <linearGradient id="miniPine3" x1="140" y1="170" x2="140" y2="282" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#1B6449" />
-                  <stop offset="1" stop-color="#07281E" />
-                </linearGradient>
-                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop stop-color="#FFF3C4" />
-                  <stop offset="0.5" stop-color="#F2C15A" />
-                  <stop offset="1" stop-color="#B87C22" />
-                </linearGradient>
-              </defs>
+        <div class="category-tabs" role="tablist" aria-label="Filter occasions by category" id="home-category-tabs">
+          <button type="button" class="category-tab is-active" data-category="all" role="tab" aria-selected="true">All Occasions (23)</button>
+          <button type="button" class="category-tab" data-category="festival" role="tab" aria-selected="false">Festivals (12)</button>
+          <button type="button" class="category-tab" data-category="celebration" role="tab" aria-selected="false">Personal Celebrations (11)</button>
+        </div>
 
-              <circle cx="140" cy="155" r="128" fill="url(#miniGlow)" />
-              <ellipse cx="140" cy="306" rx="92" ry="13" fill="rgba(186, 217, 255, 0.12)" />
+        <div class="occasions-grid" id="home-occasions-grid"></div>
+        <p class="empty-search-state" id="home-empty-search" hidden>No matching occasions found. Try another keyword such as "Christmas", "Diwali", or "Wedding".</p>
+      </section>
+    </div>
 
-              <!-- Trunk -->
-              <rect x="126" y="274" width="28" height="30" rx="4" fill="#5D361B" />
-              <rect x="131" y="274" width="8" height="30" fill="#774827" opacity="0.55" />
+    <!-- ==================== 2. 5-STEP STUDIO WIZARD VIEW ==================== -->
+    <section id="studio-view" class="view-section studio-section container" aria-label="Create your greeting card" hidden>
+      <div class="studio-top-bar">
+        <button type="button" class="btn-back-home" id="studio-home-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5M11 6L5 12L11 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Back to Home</span>
+        </button>
 
-              <!-- Tree Tiers -->
-              <path d="M140 162L52 276C82 286 198 286 228 276L140 162Z" fill="url(#miniPine3)" />
-              <path d="M140 106L68 214C96 223 184 223 212 214L140 106Z" fill="url(#miniPine2)" />
-              <path d="M140 54L86 150C108 158 172 158 194 150L140 54Z" fill="url(#miniPine1)" />
+        <ol class="stepper" id="wizard-stepper" aria-label="Card creation progress">
+          <li class="stepper-item is-active" data-step="1">
+            <button type="button" class="stepper-btn" data-step-target="1">
+              <span class="step-num">1</span>
+              <span class="step-label">Occasion</span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="2">
+            <button type="button" class="stepper-btn" data-step-target="2">
+              <span class="step-num">2</span>
+              <span class="step-label">Design</span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="3">
+            <button type="button" class="stepper-btn" data-step-target="3">
+              <span class="step-num">3</span>
+              <span class="step-label">Personalize</span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="4">
+            <span class="stepper-static">
+              <span class="step-num">4</span>
+              <span class="step-label">Preview &amp; Share</span>
+            </span>
+          </li>
+        </ol>
+      </div>
 
-              <!-- Garland Ribbons -->
-              <path d="M100 132Q140 154 180 128" stroke="url(#goldGrad)" stroke-width="2.4" stroke-linecap="round" opacity="0.82" />
-              <path d="M84 190Q140 218 198 186" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round" opacity="0.82" />
-              <path d="M68 250Q140 282 214 246" stroke="url(#goldGrad)" stroke-width="2.8" stroke-linecap="round" opacity="0.82" />
+      <!-- STEP 1: Select Occasion -->
+      <div id="step-1-panel" class="wizard-panel">
+        <div class="panel-header">
+          <span class="section-eyebrow">Step 1 of 4</span>
+          <h2 class="panel-title">Select a Festival or Celebration</h2>
+          <p class="panel-subtitle">Choose from 23 uniquely illustrated themes with custom animations.</p>
+        </div>
 
-              <!-- Star Topper -->
-              <g class="tree-star-group">
-                <circle cx="140" cy="40" r="22" fill="#FFE28A" opacity="0.22" />
-                <path d="M140 18L145.2 31.8L160 32.8L148.5 42L152.2 56.2L140 48.2L127.8 56.2L131.5 42L120 32.8L134.8 31.8L140 18Z" fill="url(#goldGrad)" />
-              </g>
-
-              <!-- Twinkling Lights -->
-              <circle class="bulb bulb-a" cx="140" cy="94" r="4.5" fill="currentColor" style="color: #FFE28A" />
-              <circle class="bulb bulb-b" cx="118" cy="126" r="4.5" fill="currentColor" style="color: #FF6B7A" />
-              <circle class="bulb bulb-c" cx="160" cy="134" r="4.5" fill="currentColor" style="color: #7BF1B8" />
-              <circle class="bulb bulb-a" cx="105" cy="178" r="5" fill="currentColor" style="color: #FFB84D" />
-              <circle class="bulb bulb-b" cx="145" cy="186" r="5" fill="currentColor" style="color: #FFF3C4" />
-              <circle class="bulb bulb-c" cx="176" cy="176" r="5" fill="currentColor" style="color: #FF6B7A" />
-              <circle class="bulb bulb-a" cx="88" cy="242" r="5.5" fill="currentColor" style="color: #7BF1B8" />
-              <circle class="bulb bulb-b" cx="128" cy="248" r="5.5" fill="currentColor" style="color: #FFE28A" />
-              <circle class="bulb bulb-c" cx="166" cy="252" r="5.5" fill="currentColor" style="color: #FFB84D" />
-              <circle class="bulb bulb-a" cx="196" cy="238" r="5" fill="currentColor" style="color: #FF6B7A" />
+        <div class="studio-filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+              <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
-            <p class="showcase-caption">Crafted with animated snow, warm fairy lights &amp; shareable magic.</p>
+            <label for="studio-occasion-search" class="sr-only">Search occasions in studio</label>
+            <input type="search" id="studio-occasion-search" class="search-input" placeholder="Filter occasions..." autocomplete="off">
+          </div>
+
+          <div class="category-tabs" id="studio-category-tabs" role="tablist" aria-label="Filter studio occasions">
+            <button type="button" class="category-tab is-active" data-category="all" role="tab" aria-selected="true">All (23)</button>
+            <button type="button" class="category-tab" data-category="festival" role="tab" aria-selected="false">Festivals (12)</button>
+            <button type="button" class="category-tab" data-category="celebration" role="tab" aria-selected="false">Celebrations (11)</button>
+          </div>
+        </div>
+
+        <div class="occasions-grid" id="studio-occasions-grid"></div>
+        <p class="empty-search-state" id="studio-empty-search" hidden>No occasions matched your search.</p>
+      </div>
+
+      <!-- STEP 2: Choose Design Template -->
+      <div id="step-2-panel" class="wizard-panel" hidden>
+        <div class="panel-header">
+          <span class="section-eyebrow">Step 2 of 4 &bull; <span id="step2-occasion-name">Christmas</span></span>
+          <h2 class="panel-title">Choose Your Card Design</h2>
+          <p class="panel-subtitle">Each template transforms the layout, framing, and typographic presentation.</p>
+        </div>
+
+        <div class="templates-grid" id="templates-grid"></div>
+
+        <div class="wizard-nav-actions">
+          <button type="button" class="btn-secondary" id="step2-back-btn">Change Occasion</button>
+          <button type="button" class="btn-primary btn-inline" id="step2-next-btn">
+            <span>Personalize Message</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Personalize Form -->
+      <div id="step-3-panel" class="wizard-panel" hidden>
+        <div class="panel-header">
+          <span class="section-eyebrow">Step 3 of 4</span>
+          <h2 class="panel-title">Personalize Your Greeting</h2>
+          <p class="panel-subtitle">Add your recipient's name, heartfelt message, and optional signature.</p>
+        </div>
+
+        <div class="personalize-layout">
+          <!-- Mini Live Context Card -->
+          <aside class="personalize-context glass-panel">
+            <div class="context-artwork" id="personalize-artwork" aria-hidden="true"></div>
+            <div class="context-meta">
+              <span class="context-badge" id="personalize-occasion-badge">Festival</span>
+              <h3 class="context-title" id="personalize-occasion-title">Christmas</h3>
+              <p class="context-template">Template: <strong id="personalize-template-name">Classic Heirloom</strong></p>
+            </div>
+            <div class="context-switchers">
+              <div class="form-group">
+                <label for="quick-occasion-select" class="form-label">Occasion</label>
+                <select id="quick-occasion-select" class="form-control form-select"></select>
+              </div>
+              <div class="form-group">
+                <label for="quick-template-select" class="form-label">Design Template</label>
+                <select id="quick-template-select" class="form-control form-select"></select>
+              </div>
+            </div>
           </aside>
 
-          <!-- Form Card -->
+          <!-- Form Inputs -->
           <form id="card-form" class="glass-panel composer-form" novalidate>
             <div class="corner-flourish corner-tl" aria-hidden="true"></div>
             <div class="corner-flourish corner-tr" aria-hidden="true"></div>
@@ -161,7 +317,7 @@
             <div class="form-group">
               <div class="label-row">
                 <label for="custom-message" class="form-label">
-                  Your Christmas Message <span class="required-mark" aria-hidden="true">*</span>
+                  Your Custom Message <span class="required-mark" aria-hidden="true">*</span>
                 </label>
                 <span id="char-count" class="char-count" aria-live="polite">0 / 400</span>
               </div>
@@ -171,204 +327,53 @@
                 class="form-control form-textarea"
                 rows="4"
                 maxlength="400"
-                placeholder="Write a warm, heartfelt Christmas wish..."
+                placeholder="Write a warm, heartfelt greeting..."
                 required
                 aria-describedby="message-error"
               ></textarea>
               <p id="message-error" class="field-error" role="alert" aria-live="polite"></p>
 
               <div class="preset-row" aria-label="Quick message inspiration">
-                <span class="preset-label">Need inspiration?</span>
-                <div class="preset-chips">
-                  <button type="button" class="preset-chip" data-preset="May your holidays sparkle with joy, warmth, and unforgettable moments with the people you love most.">Warm &amp; Classic</button>
-                  <button type="button" class="preset-chip" data-preset="Wishing you a magical Christmas filled with cozy nights, bright laughter, and every happiness in the year ahead!">Magical &amp; Cozy</button>
-                  <button type="button" class="preset-chip" data-preset="Sending you snow-dusted wishes and heartfelt cheers for a truly wonderful Christmas!">Short &amp; Sweet</button>
-                </div>
+                <span class="preset-label">Quick inspiration for <span id="preset-occasion-label">Christmas</span>:</span>
+                <div class="preset-chips" id="preset-chips"></div>
               </div>
             </div>
 
-            <button type="submit" class="btn-primary btn-create">
-              <span class="btn-shine" aria-hidden="true"></span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 3L13.9 8.6L19.5 10.5L13.9 12.4L12 18L10.1 12.4L4.5 10.5L10.1 8.6L12 3Z" fill="currentColor" />
-                <path d="M18.5 15L19.4 17.6L22 18.5L19.4 19.4L18.5 22L17.6 19.4L15 18.5L17.6 17.6L18.5 15Z" fill="currentColor" />
-              </svg>
-              <span>Create My Christmas Card</span>
-            </button>
+            <div class="form-group">
+              <label for="sender-name" class="form-label">
+                From / Sender Name <span class="optional-tag">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                id="sender-name"
+                name="from"
+                class="form-control"
+                placeholder="e.g., Friends, The Sharma Family, Love Alex"
+                maxlength="50"
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="form-submit-row">
+              <button type="button" class="btn-secondary" id="step3-back-btn">Back to Designs</button>
+              <button type="submit" class="btn-primary btn-create" id="submit-card-btn">
+                <span class="btn-shine" aria-hidden="true"></span>
+                <span>Preview &amp; Create Card</span>
+              </button>
+            </div>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- ==================== GENERATED CARD VIEW ==================== -->
-    <section id="card-view" class="view card-view" aria-labelledby="card-greeting-heading" hidden>
+    <!-- ==================== 3. COMPLETED CARD & SHARING VIEW ==================== -->
+    <section id="card-view" class="view-section card-view container" aria-labelledby="card-greeting-heading" hidden>
       <div class="card-stage">
-        <article class="greeting-card" aria-label="Personalized Christmas Greeting Card">
-          <div class="card-inner-frame">
-            <div class="corner-flourish corner-tl" aria-hidden="true"></div>
-            <div class="corner-flourish corner-tr" aria-hidden="true"></div>
-            <div class="corner-flourish corner-bl" aria-hidden="true"></div>
-            <div class="corner-flourish corner-br" aria-hidden="true"></div>
+        <!-- Generated Card Container (Populated by card-generator.js) -->
+        <article id="greeting-card" class="greeting-card template-classic" aria-label="Personalized Greeting Card"></article>
 
-            <!-- Left Visual Pane: Animated Glowing Christmas Tree -->
-            <div class="card-visual-pane" aria-hidden="true">
-              <div class="tree-aurora"></div>
-              <svg class="hero-tree-svg" viewBox="0 0 340 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <radialGradient id="treeHalo" cx="50%" cy="46%" r="48%">
-                    <stop offset="0%" stop-color="#FFE69A" stop-opacity="0.42" />
-                    <stop offset="55%" stop-color="#E5B95C" stop-opacity="0.12" />
-                    <stop offset="100%" stop-color="#E5B95C" stop-opacity="0" />
-                  </radialGradient>
-                  <linearGradient id="pineTop" x1="170" y1="68" x2="170" y2="175" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#298C68" />
-                    <stop offset="1" stop-color="#0F4635" />
-                  </linearGradient>
-                  <linearGradient id="pineMid" x1="170" y1="126" x2="170" y2="250" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#227A5A" />
-                    <stop offset="1" stop-color="#0B3B2C" />
-                  </linearGradient>
-                  <linearGradient id="pineBot" x1="170" y1="188" x2="170" y2="335" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#1C6B4E" />
-                    <stop offset="1" stop-color="#082E22" />
-                  </linearGradient>
-                  <linearGradient id="heroGold" x1="0" y1="0" x2="1" y2="1">
-                    <stop stop-color="#FFF7D6" />
-                    <stop offset="0.45" stop-color="#F2C45F" />
-                    <stop offset="1" stop-color="#B77B1F" />
-                  </linearGradient>
-                  <linearGradient id="giftRed" x1="0" y1="0" x2="1" y2="1">
-                    <stop stop-color="#E64A5E" />
-                    <stop offset="1" stop-color="#9A1F32" />
-                  </linearGradient>
-                  <linearGradient id="giftBlue" x1="0" y1="0" x2="1" y2="1">
-                    <stop stop-color="#4A8FE6" />
-                    <stop offset="1" stop-color="#1E4B8F" />
-                  </linearGradient>
-                </defs>
-
-                <!-- Warm Glow Aura -->
-                <circle cx="170" cy="195" r="155" fill="url(#treeHalo)" />
-
-                <!-- Snowy Floor -->
-                <ellipse cx="170" cy="368" rx="124" ry="17" fill="rgba(214, 232, 255, 0.16)" />
-                <ellipse cx="170" cy="368" rx="85" ry="9" fill="rgba(255, 235, 179, 0.16)" />
-
-                <!-- Tree Trunk -->
-                <rect x="152" y="324" width="36" height="40" rx="5" fill="#5A3318" />
-                <rect x="158" y="324" width="11" height="40" rx="2" fill="#7D4A27" opacity="0.6" />
-
-                <!-- Tree Boughs (Bottom, Middle, Top) -->
-                <path d="M170 184L54 328C96 342 244 342 286 328L170 184Z" fill="url(#pineBot)" />
-                <path d="M170 124L74 252C112 264 228 264 266 252L170 124Z" fill="url(#pineMid)" />
-                <path d="M170 68L102 174C130 184 210 184 238 174L170 68Z" fill="url(#pineTop)" />
-
-                <!-- Delicate Frost Highlights on Boughs -->
-                <path d="M170 68L135 123C152 126 188 126 205 123L170 68Z" fill="#7CF0C4" opacity="0.08" />
-
-                <!-- Golden Tinsel Garlands -->
-                <path d="M119 152Q170 179 221 148" stroke="url(#heroGold)" stroke-width="3" stroke-linecap="round" opacity="0.88" />
-                <path d="M94 222Q170 256 246 218" stroke="url(#heroGold)" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
-                <path d="M72 296Q170 335 268 292" stroke="url(#heroGold)" stroke-width="3.4" stroke-linecap="round" opacity="0.88" />
-
-                <!-- Metallic Bauble Ornaments -->
-                <circle cx="144" cy="144" r="7" fill="#D9384D" />
-                <circle cx="142" cy="142" r="2.2" fill="#FFB8C2" opacity="0.8" />
-                <circle cx="195" cy="152" r="6.5" fill="url(#heroGold)" />
-                <circle cx="122" cy="212" r="8" fill="url(#heroGold)" />
-                <circle cx="184" cy="204" r="7.5" fill="#D9384D" />
-                <circle cx="182" cy="201.5" r="2.3" fill="#FFB8C2" opacity="0.8" />
-                <circle cx="225" cy="230" r="7.5" fill="#4693E6" />
-                <circle cx="223" cy="227.5" r="2.2" fill="#B5D8FF" opacity="0.85" />
-                <circle cx="102" cy="288" r="8.5" fill="#D9384D" />
-                <circle cx="99.5" cy="285" r="2.5" fill="#FFB8C2" opacity="0.8" />
-                <circle cx="164" cy="296" r="9" fill="url(#heroGold)" />
-                <circle cx="232" cy="288" r="8" fill="#D9384D" />
-
-                <!-- Bethlehem Star Topper -->
-                <g class="tree-star-group">
-                  <circle cx="170" cy="48" r="28" fill="#FFE699" opacity="0.26" />
-                  <circle cx="170" cy="48" r="16" fill="#FFF3C2" opacity="0.38" />
-                  <path d="M170 18L177 37.5L197.5 39L181.5 51.8L186.8 72L170 60.5L153.2 72L158.5 51.8L142.5 39L163 37.5L170 18Z" fill="url(#heroGold)" />
-                  <path d="M170 25L174.2 39.2L188 40.5L177.2 49.4L180.5 63.2L170 55.2L159.5 63.2L162.8 49.4L152 40.5L165.8 39.2L170 25Z" fill="#FFF9DE" opacity="0.7" />
-                </g>
-
-                <!-- Glowing Animated Fairy Lights on Tree -->
-                <g class="tree-lights">
-                  <circle class="bulb bulb-a" cx="170" cy="108" r="5" fill="currentColor" style="color: #FFE48F" />
-                  <circle class="bulb bulb-b" cx="152" cy="126" r="4.8" fill="currentColor" style="color: #FF6B7A" />
-                  <circle class="bulb bulb-c" cx="192" cy="128" r="4.8" fill="currentColor" style="color: #7BF1B8" />
-                  <circle class="bulb bulb-a" cx="132" cy="166" r="5.5" fill="currentColor" style="color: #FFB84D" />
-                  <circle class="bulb bulb-b" cx="172" cy="174" r="5.5" fill="currentColor" style="color: #FFF4C8" />
-                  <circle class="bulb bulb-c" cx="212" cy="170" r="5.2" fill="currentColor" style="color: #FF6B7A" />
-                  <circle class="bulb bulb-a" cx="106" cy="236" r="6" fill="currentColor" style="color: #7BF1B8" />
-                  <circle class="bulb bulb-b" cx="152" cy="242" r="6" fill="currentColor" style="color: #FFE48F" />
-                  <circle class="bulb bulb-c" cx="200" cy="244" r="5.8" fill="currentColor" style="color: #FFB84D" />
-                  <circle class="bulb bulb-a" cx="242" cy="236" r="5.5" fill="currentColor" style="color: #FF6B7A" />
-                  <circle class="bulb bulb-b" cx="84" cy="312" r="6" fill="currentColor" style="color: #FFE48F" />
-                  <circle class="bulb bulb-c" cx="134" cy="316" r="6" fill="currentColor" style="color: #FF6B7A" />
-                  <circle class="bulb bulb-a" cx="196" cy="318" r="6" fill="currentColor" style="color: #7BF1B8" />
-                  <circle class="bulb bulb-b" cx="252" cy="310" r="5.8" fill="currentColor" style="color: #FFB84D" />
-                </g>
-
-                <!-- Wrapped Gift Boxes Under the Tree -->
-                <g class="gift-boxes">
-                  <!-- Left Gift -->
-                  <rect x="88" y="336" width="44" height="32" rx="4" fill="url(#giftRed)" />
-                  <rect x="106" y="336" width="8" height="32" fill="url(#heroGold)" />
-                  <rect x="88" y="348" width="44" height="7" fill="url(#heroGold)" />
-                  <path d="M110 336C104 328 97 331 102 336M110 336C116 328 123 331 118 336" stroke="#F8D882" stroke-width="2.4" stroke-linecap="round" />
-
-                  <!-- Right Gift -->
-                  <rect x="208" y="340" width="40" height="28" rx="4" fill="url(#giftBlue)" />
-                  <rect x="224" y="340" width="7" height="28" fill="url(#heroGold)" />
-                  <rect x="208" y="350" width="40" height="6" fill="url(#heroGold)" />
-                  <path d="M227.5 340C222 333 216 336 220 340M227.5 340C233 333 239 336 235 340" stroke="#F8D882" stroke-width="2.2" stroke-linecap="round" />
-                </g>
-
-                <!-- Floating Tree Sparkles -->
-                <g class="tree-sparkles">
-                  <path class="sparkle s1" d="M84 116L86.5 123L93.5 125.5L86.5 128L84 135L81.5 128L74.5 125.5L81.5 123L84 116Z" fill="#FFF2BA" />
-                  <path class="sparkle s2" d="M256 138L258 143.5L263.5 145.5L258 147.5L256 153L254 147.5L248.5 145.5L254 143.5L256 138Z" fill="#FFF2BA" />
-                  <path class="sparkle s3" d="M268 242L270 247L275 249L270 251L268 256L266 251L261 249L266 247L268 242Z" fill="#FFE082" />
-                </g>
-              </svg>
-            </div>
-
-            <!-- Right Content Pane: Typography & Personalized Message -->
-            <div class="card-content-pane">
-              <div class="card-eyebrow">
-                <span class="eyebrow-line" aria-hidden="true"></span>
-                <span>Season's Greetings</span>
-                <span class="eyebrow-line" aria-hidden="true"></span>
-              </div>
-
-              <h1 id="card-greeting-heading" class="card-merry">Merry Christmas</h1>
-
-              <div class="recipient-block">
-                <span class="recipient-prefix">For</span>
-                <h2 id="card-recipient-name" class="card-recipient"></h2>
-              </div>
-
-              <div class="gold-divider" aria-hidden="true">
-                <span class="divider-wing"></span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#F2C561" />
-                </svg>
-                <span class="divider-wing"></span>
-              </div>
-
-              <p id="card-custom-message" class="card-message"></p>
-
-              <footer class="card-footer">
-                <p class="card-signature">Made with Love ❤️</p>
-              </footer>
-            </div>
-          </div>
-        </article>
-
-        <!-- Action & Sharing Controls -->
-        <nav class="card-actions" aria-label="Share or create another card">
+        <!-- Sharing & Card Actions Toolbar -->
+        <nav class="card-actions" aria-label="Share or customize card">
           <button type="button" id="copy-link-btn" class="btn-action btn-copy">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2" />
@@ -384,6 +389,31 @@
             <span>Share on WhatsApp</span>
           </a>
 
+          <button type="button" id="native-share-btn" class="btn-action btn-native">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2" />
+              <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+              <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2" />
+              <path d="M8.6 13.5L15.4 17.5M15.4 6.5L8.6 10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>Share</span>
+          </button>
+
+          <button type="button" id="download-png-btn" class="btn-action btn-download">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3V15M12 15L7 10M12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 17V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>Download PNG</span>
+          </button>
+
+          <button type="button" id="edit-card-btn" class="btn-action btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 20H21M16.5 3.5A2.12 2.12 0 0 1 19.5 6.5L7 19L3 20L4 16L16.5 3.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Edit Card</span>
+          </button>
+
           <button type="button" id="reset-card-btn" class="btn-action btn-secondary">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -397,6 +427,28 @@
     </section>
   </main>
 
-  <script src="./script.js"></script>
+  <!-- Professional Footer -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <p class="footer-logo">Celebria Studio</p>
+        <p class="footer-desc">Universal personalized animated greeting cards — 100% private, client-side, and free to share anywhere.</p>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" data-footer-category="festival">Festivals</button>
+        <button type="button" class="footer-link-btn" data-footer-category="celebration">Personal Celebrations</button>
+        <button type="button" class="footer-link-btn" id="footer-create-btn">Create a Card</button>
+      </div>
+      <p class="footer-credit">Made with Love ❤️</p>
+    </div>
+  </footer>
+
+  <!-- Modular Application Scripts -->
+  <script defer src="./js/occasions.js"></script>
+  <script defer src="./js/templates.js"></script>
+  <script defer src="./js/animations.js"></script>
+  <script defer src="./js/card-generator.js"></script>
+  <script defer src="./js/sharing.js"></script>
+  <script defer src="./js/app.js"></script>
 </body>
 </html>

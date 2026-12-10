@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Celebria Studio — Responsive Breakpoints (375px -> 1920px+)
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: 28px;
+  }
+
+  .showcase-card-stage {
+    grid-template-columns: 0.8fr 1.2fr;
+    text-align: left;
+    padding: 26px;
+  }
+
+  .glass-panel {
+    padding: 34px 32px;
+  }
+}
+
+@media (min-width: 860px) {
+  .hero-grid {
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 44px;
+  }
+
+  .personalize-layout {
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 28px;
+  }
+
+  .template-classic .card-inner-frame {
+    grid-template-columns: 0.95fr 1.05fr;
+    min-height: 490px;
+  }
+
+  .template-classic .card-visual-pane {
+    padding: 36px 24px 36px 36px;
+    border-right: 1px solid rgba(242, 197, 97, 0.16);
+  }
+
+  .template-classic .card-content-pane {
+    padding: 46px 46px 46px 38px;
+  }
+
+  .template-modern .card-inner-frame {
+    grid-template-columns: 1.1fr 0.9fr;
+    min-height: 490px;
+  }
+
+  .template-modern .card-content-pane {
+    padding: 46px 34px 46px 46px;
+  }
+
+  .template-modern .card-visual-pane {
+    padding: 36px;
+    border-left: 1px solid rgba(242, 197, 97, 0.16);
+  }
+
+  .card-visual-pane .occasion-svg {
+    width: 295px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1320px;
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-menu {
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 18px 20px 22px;
+    background: rgba(5, 11, 27, 0.97);
+    border-bottom: 1px solid rgba(242, 197, 97, 0.25);
+    display: none;
+  }
+
+  .nav-menu.is-open {
+    display: flex;
+  }
+
+  .nav-link {
+    padding: 8px 4px;
+  }
+
+  .btn-nav-cta {
+    width: 100%;
+    text-align: center;
+  }
+
+  .studio-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stepper {
+    justify-content: space-between;
+  }
+
+  .step-label {
+    display: none;
+  }
+
+  .stepper-item.is-active .step-label {
+    display: inline;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-actions .btn-primary,
+  .hero-actions .btn-ghost,
+  .wizard-nav-actions .btn-secondary,
+  .wizard-nav-actions .btn-primary,
+  .form-submit-row .btn-secondary,
+  .form-submit-row .btn-primary,
+  .btn-action {
+    width: 100%;
+  }
+
+  .occasions-grid {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 12px;
+  }
+
+  .occasion-card {
+    padding: 16px 12px;
+  }
+
+  .occasion-card-art {
+    width: 90px;
+    height: 102px;
+  }
+}
