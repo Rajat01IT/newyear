@@ -1,0 +1,1046 @@
+/* ==========================================================================
+   Premium Personalized Animated Christmas Greeting Card
+   Palette: Midnight Navy, Champagne Gold, Pine Emerald, Warm Hearth Light
+   ========================================================================== */
+
+:root {
+  --bg-abyss: #040814;
+  --bg-midnight: #09152e;
+  --bg-twilight: #10244a;
+  --surface-glass: rgba(8, 17, 39, 0.78);
+  --surface-card: rgba(7, 15, 34, 0.86);
+  --surface-input: rgba(4, 10, 24, 0.72);
+
+  --gold-bright: #fff1c2;
+  --gold-primary: #f2c561;
+  --gold-warm: #d49b35;
+  --gold-border: rgba(242, 197, 97, 0.28);
+  --gold-border-strong: rgba(242, 197, 97, 0.55);
+
+  --text-ivory: #f8f3e8;
+  --text-soft: #cad6ec;
+  --text-muted: #93a7cb;
+  --error-soft: #ff949f;
+  --success-soft: #7cf0bd;
+
+  --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-script: 'Great Vibes', Georgia, serif;
+
+  --radius-xl: 26px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --shadow-luxury: 0 28px 80px rgba(0, 0, 0, 0.62), 0 0 60px rgba(242, 197, 97, 0.08);
+  --transition-smooth: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  background-color: var(--bg-abyss);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  color: var(--text-ivory);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(24, 52, 108, 0.55) 0%, transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(212, 155, 53, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 82% 24%, rgba(52, 114, 196, 0.14) 0%, transparent 48%),
+    linear-gradient(180deg, var(--bg-abyss) 0%, var(--bg-midnight) 52%, #060e20 100%);
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Focus Accessibility */
+:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Sky Backdrop, Auroras, Starfield & Snow Canvas
+   ========================================================================== */
+
+.sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: 0.45;
+}
+
+.aurora-left {
+  width: 48vw;
+  height: 48vw;
+  max-width: 620px;
+  max-height: 620px;
+  top: -12%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(46, 112, 204, 0.25) 0%, transparent 70%);
+}
+
+.aurora-right {
+  width: 44vw;
+  height: 44vw;
+  max-width: 560px;
+  max-height: 560px;
+  bottom: -14%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(242, 197, 97, 0.16) 0%, transparent 70%);
+}
+
+.starfield {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-star {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dc 0%, rgba(255, 240, 184, 0) 70%);
+  animation: skyTwinkle var(--twinkle-duration, 4s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+#snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   Top Festive Fairy Light Garland
+   ========================================================================== */
+
+.light-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.garland-svg {
+  width: 100%;
+  height: 56px;
+  display: block;
+}
+
+.garland-wire {
+  stroke: rgba(212, 175, 95, 0.35);
+  stroke-width: 1.5;
+}
+
+.garland-bulbs {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+}
+
+.garland-bulb {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 55% 55%;
+  transform: translate(-50%, 0);
+  box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+  animation: garlandGlow 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.garland-bulb::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 4px;
+  transform: translateX(-50%);
+  background: #3d485c;
+  border-radius: 2px 2px 0 0;
+}
+
+/* ==========================================================================
+   Main App Shell
+   ========================================================================== */
+
+.app-shell {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 68px 16px 36px;
+}
+
+.view {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  animation: viewFadeIn 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ==========================================================================
+   Corner Filigree Ornaments
+   ========================================================================== */
+
+.corner-flourish {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  border-color: rgba(242, 197, 97, 0.48);
+  border-style: solid;
+  border-width: 0;
+}
+
+.corner-tl {
+  top: 14px;
+  left: 14px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+  border-top-left-radius: 6px;
+}
+
+.corner-tr {
+  top: 14px;
+  right: 14px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+  border-top-right-radius: 6px;
+}
+
+.corner-bl {
+  bottom: 14px;
+  left: 14px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+  border-bottom-left-radius: 6px;
+}
+
+.corner-br {
+  bottom: 14px;
+  right: 14px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+  border-bottom-right-radius: 6px;
+}
+
+/* ==========================================================================
+   Composer View (Landing Page)
+   ========================================================================== */
+
+.composer-container {
+  width: 100%;
+  max-width: 980px;
+}
+
+.composer-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.emblem-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(242, 197, 97, 0.1);
+  border: 1px solid rgba(242, 197, 97, 0.3);
+  color: var(--gold-bright);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.hero-title {
+  font-size: clamp(1.9rem, 5vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--text-ivory);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.title-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 1.24em;
+  line-height: 1.18;
+  background: linear-gradient(135deg, #fff5d1 0%, #f3c664 52%, #d89b32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  padding: 0.06em 0.14em;
+  filter: drop-shadow(0 0 18px rgba(242, 197, 97, 0.28));
+}
+
+.hero-subtitle {
+  margin-top: 10px;
+  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+  color: var(--text-soft);
+  font-weight: 300;
+}
+
+.composer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.composer-showcase {
+  display: none;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 12px;
+}
+
+.showcase-halo {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 197, 97, 0.16) 0%, transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.mini-tree-svg {
+  width: 250px;
+  height: auto;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));
+}
+
+.showcase-caption {
+  margin-top: 10px;
+  max-width: 260px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+
+.glass-panel {
+  position: relative;
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-xl);
+  padding: 28px 22px;
+  box-shadow: var(--shadow-luxury);
+}
+
+.composer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--gold-bright);
+  letter-spacing: 0.02em;
+}
+
+.required-mark {
+  color: var(--gold-primary);
+}
+
+.char-count {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.form-control {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  color: var(--text-ivory);
+  background: var(--surface-input);
+  border: 1px solid rgba(169, 195, 238, 0.22);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-smooth), box-shadow var(--transition-smooth), background-color var(--transition-smooth);
+}
+
+.form-control::placeholder {
+  color: rgba(173, 192, 224, 0.46);
+}
+
+.form-control:hover {
+  border-color: rgba(242, 197, 97, 0.4);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--gold-primary);
+  background: rgba(5, 13, 30, 0.9);
+  box-shadow: 0 0 0 3px rgba(242, 197, 97, 0.16);
+}
+
+.form-control.is-invalid {
+  border-color: var(--error-soft);
+  box-shadow: 0 0 0 3px rgba(255, 148, 159, 0.15);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 118px;
+  line-height: 1.55;
+}
+
+.field-error {
+  min-height: 18px;
+  font-size: 0.8rem;
+  color: var(--error-soft);
+  font-weight: 400;
+}
+
+/* Inspiration Preset Pills */
+.preset-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.preset-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+}
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset-chip {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(242, 197, 97, 0.22);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all var(--transition-smooth);
+}
+
+.preset-chip:hover {
+  background: rgba(242, 197, 97, 0.15);
+  border-color: var(--gold-primary);
+  color: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
+/* Primary Submit Button */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 24px;
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #161106;
+  background: linear-gradient(135deg, #fff1be 0%, #f2c561 48%, #d69830 100%);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(214, 152, 48, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), filter var(--transition-smooth);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(242, 197, 97, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  filter: brightness(1.04);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-shine {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  transition: left 650ms ease;
+}
+
+.btn-primary:hover .btn-shine {
+  left: 145%;
+}
+
+/* ==========================================================================
+   Generated Greeting Card View
+   ========================================================================== */
+
+.card-stage {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.greeting-card {
+  width: 100%;
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 10px;
+  background: linear-gradient(145deg, rgba(242, 197, 97, 0.34), rgba(242, 197, 97, 0.08) 45%, rgba(124, 175, 255, 0.2));
+  box-shadow: var(--shadow-luxury);
+  animation: cardReveal 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-inner-frame {
+  position: relative;
+  border-radius: calc(var(--radius-xl) - 6px);
+  background:
+    radial-gradient(circle at 24% 40%, rgba(242, 197, 97, 0.09) 0%, transparent 55%),
+    radial-gradient(circle at 82% 20%, rgba(44, 102, 194, 0.14) 0%, transparent 50%),
+    linear-gradient(160deg, rgba(9, 20, 44, 0.94) 0%, rgba(5, 11, 27, 0.96) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(242, 197, 97, 0.25);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.card-visual-pane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px 12px;
+  background: radial-gradient(circle at 50% 55%, rgba(22, 54, 105, 0.35) 0%, transparent 72%);
+}
+
+.tree-aurora {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.2) 0%, transparent 72%);
+  filter: blur(22px);
+  animation: haloBreath 4.5s ease-in-out infinite;
+}
+
+.hero-tree-svg {
+  width: min(260px, 72vw);
+  height: auto;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+}
+
+/* Right Typography & Message Pane */
+.card-content-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 24px 36px;
+}
+
+.card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-primary);
+  margin-bottom: 10px;
+  animation: fadeUpSoft 650ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.eyebrow-line {
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+}
+
+.card-merry {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 8.5vw, 4.4rem);
+  line-height: 1.18;
+  background: linear-gradient(135deg, #fff9e2 0%, #f5cd70 50%, #d4942a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 20px rgba(242, 197, 97, 0.25));
+  padding: 0.08em 0.18em;
+  animation: fadeUpSoft 700ms 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.recipient-block {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: fadeUpSoft 700ms 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.recipient-prefix {
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.card-recipient {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 6vw, 3rem);
+  line-height: 1.22;
+  padding: 0 8px;
+  color: var(--text-ivory);
+  text-shadow: 0 2px 18px rgba(255, 240, 184, 0.25);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(220px, 70%);
+  margin: 18px 0 20px;
+  animation: fadeUpSoft 700ms 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.divider-wing {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(242, 197, 97, 0.6), transparent);
+}
+
+.card-message {
+  font-size: clamp(0.96rem, 2.3vw, 1.08rem);
+  font-weight: 300;
+  line-height: 1.78;
+  color: var(--text-soft);
+  max-width: 44ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: fadeUpSoft 700ms 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(242, 197, 97, 0.16);
+  width: min(240px, 80%);
+  animation: fadeUpSoft 700ms 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-signature {
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+}
+
+/* ==========================================================================
+   Action Toolbar & Status Toast
+   ========================================================================== */
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  animation: fadeUpSoft 700ms 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), background-color var(--transition-smooth), border-color var(--transition-smooth);
+}
+
+.btn-action:hover {
+  transform: translateY(-2px);
+}
+
+.btn-action:active {
+  transform: translateY(0);
+}
+
+.btn-copy {
+  color: #171206;
+  background: linear-gradient(135deg, #fff1be 0%, #f2c561 60%, #d89b32 100%);
+  border: 1px solid rgba(255, 241, 190, 0.65);
+  box-shadow: 0 10px 24px rgba(216, 155, 50, 0.28);
+}
+
+.btn-copy.is-copied {
+  background: linear-gradient(135deg, #b8ffe1 0%, #5ce0a8 100%);
+  border-color: rgba(184, 255, 225, 0.8);
+  color: #062819;
+}
+
+.btn-whatsapp {
+  color: #f3fff8;
+  background: linear-gradient(135deg, #25d366 0%, #169c4b 100%);
+  border: 1px solid rgba(114, 246, 164, 0.4);
+  box-shadow: 0 10px 24px rgba(22, 156, 75, 0.28);
+}
+
+.btn-whatsapp:hover {
+  box-shadow: 0 14px 28px rgba(37, 211, 102, 0.38);
+}
+
+.btn-secondary {
+  color: var(--text-ivory);
+  background: rgba(15, 31, 66, 0.78);
+  border: 1px solid rgba(242, 197, 97, 0.32);
+  backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+  background: rgba(24, 46, 94, 0.9);
+  border-color: var(--gold-primary);
+}
+
+.status-toast {
+  min-height: 24px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--success-soft);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.status-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Tree Lights, Star & Sparkle Animations
+   ========================================================================== */
+
+.tree-star-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starPulse 3.6s ease-in-out infinite;
+}
+
+.bulb {
+  filter: drop-shadow(0 0 6px currentColor);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bulb-a {
+  animation: bulbPulseA 2.4s ease-in-out infinite;
+}
+
+.bulb-b {
+  animation: bulbPulseB 2.8s ease-in-out infinite;
+}
+
+.bulb-c {
+  animation: bulbPulseC 3.1s ease-in-out infinite;
+}
+
+.sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkleTwinkle 3s ease-in-out infinite;
+}
+
+.sparkle.s2 {
+  animation-delay: 1s;
+}
+
+.sparkle.s3 {
+  animation-delay: 1.9s;
+}
+
+/* ==========================================================================
+   Keyframe Animations
+   ========================================================================== */
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skyTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes garlandGlow {
+  0%, 100% {
+    opacity: 0.52;
+    transform: translate(-50%, 0) scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.06);
+  }
+}
+
+@keyframes starPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(255, 224, 130, 0.55));
+    opacity: 0.92;
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(255, 236, 170, 0.95));
+    opacity: 1;
+  }
+}
+
+@keyframes haloBreath {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes bulbPulseA {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes bulbPulseB {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes bulbPulseC {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  75% {
+    opacity: 0.4;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.65) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(20deg);
+  }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Mobile-First -> Tablet -> Desktop)
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .app-shell {
+    padding: 76px 28px 44px;
+  }
+
+  .glass-panel {
+    padding: 36px 34px;
+  }
+
+  .card-content-pane {
+    padding: 18px 40px 42px;
+  }
+}
+
+@media (min-width: 860px) {
+  .composer-grid {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 36px;
+  }
+
+  .composer-showcase {
+    display: flex;
+  }
+
+  .card-inner-frame {
+    grid-template-columns: 0.95fr 1.05fr;
+    min-height: 490px;
+  }
+
+  .card-visual-pane {
+    padding: 36px 24px 36px 36px;
+    border-right: 1px solid rgba(242, 197, 97, 0.14);
+  }
+
+  .hero-tree-svg {
+    width: 300px;
+  }
+
+  .card-content-pane {
+    padding: 46px 46px 46px 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn-action {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
