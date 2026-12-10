@@ -57,7 +57,7 @@
     const occasion = CardPlatform.occasions.getById(payload.occasionId);
     const fromLine = payload.from ? `\n— From ${payload.from}` : '';
     const text =
-      `✨ ${occasion.headline}, ${payload.name}!\n\n` +
+      `${occasion.headline}, ${payload.name}!\n\n` +
       `I created a personalized ${occasion.name} greeting card just for you.${fromLine}\n\n` +
       `Open your animated card here:\n${shareUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -68,7 +68,7 @@
     if (typeof navigator.share === 'function') {
       await navigator.share({
         title: `${occasion.headline}, ${payload.name}!`,
-        text: `Open your personalized ${occasion.name} greeting card ✨`,
+        text: `Open your personalized ${occasion.name} greeting card`,
         url: shareUrl,
       });
       return 'shared';
@@ -106,13 +106,26 @@
   }
 
   /**
-   * Renders the current personalized greeting card to a high-res PNG and triggers download.
+   * Renders the current personalized greeting card to a high-res PNG matching
+   * the selected occasion and design template (classic | premium | modern).
    */
   async function downloadCardAsPng(payload) {
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await document.fonts.ready;
+      } catch {
+        // Proceed with fallback fonts if font promise rejects
+      }
+    }
+
     const occasion = CardPlatform.occasions.getById(payload.occasionId);
+    const tpl = payload.templateId || 'classic';
     const pal = occasion.palette;
-    const width = 1400;
-    const height = 920;
+    const isPremium = tpl === 'premium';
+    const isModern = tpl === 'modern';
+
+    const width = isPremium ? 1040 : 1400;
+    const height = isPremium ? 1320 : 920;
 
     const exportCanvas = document.createElement('canvas');
     exportCanvas.width = width;
@@ -128,23 +141,25 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle soft aura behind artwork
-    const aura = ctx.createRadialGradient(340, 450, 20, 340, 450, 320);
+    // Aura behind artwork
+    const auraX = isPremium ? width / 2 : isModern ? 1080 : 340;
+    const auraY = isPremium ? 310 : 450;
+    const aura = ctx.createRadialGradient(auraX, auraY, 20, auraX, auraY, 320);
     aura.addColorStop(0, pal.auroraB);
     aura.addColorStop(1, 'transparent');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, width, height);
 
-    // Outer Champagne Border Frame
+    // Borders
     ctx.strokeStyle = pal.accent;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = isPremium ? 4 : 3;
     ctx.strokeRect(36, 36, width - 72, height - 72);
-    ctx.globalAlpha = 0.35;
+    ctx.globalAlpha = 0.38;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(52, 52, width - 104, height - 104);
     ctx.globalAlpha = 1;
 
-    // Rasterize SVG Artwork cleanly onto Left Pane
+    // Rasterize SVG Artwork
     const rawSvg = CardPlatform.occasions
       .getIllustration(occasion.id, 'pngexport')
       .replace('<svg ', '<svg width="340" height="400" ');
@@ -159,65 +174,151 @@
         image.onerror = reject;
         image.src = svgUrl;
       });
-      ctx.drawImage(img, 120, 180, 420, 495);
+      if (isPremium) {
+        ctx.drawImage(img, (width - 340) / 2, 95, 340, 400);
+      } else if (isModern) {
+        ctx.drawImage(img, 880, 210, 390, 460);
+      } else {
+        ctx.drawImage(img, 120, 195, 420, 495);
+      }
     } catch {
-      // Continue text rendering even if browser blocks SVG-to-Image rasterization
+      // Continue text rendering if browser blocks SVG-to-Image rasterization
     } finally {
       URL.revokeObjectURL(svgUrl);
     }
 
-    // Right Typography Column
-    const centerX = 950;
-    ctx.textAlign = 'center';
+    if (isPremium) {
+      const centerX = width / 2;
+      ctx.textAlign = 'center';
 
-    ctx.fillStyle = pal.accent;
-    ctx.font = '600 18px Poppins, sans-serif';
-    ctx.fillText(occasion.eyebrow.toUpperCase(), centerX, 175);
+      ctx.fillStyle = pal.accent;
+      ctx.font = '600 18px Poppins, sans-serif';
+      ctx.fillText(occasion.eyebrow.toUpperCase(), centerX, 560);
 
-    ctx.fillStyle = pal.accentBright;
-    ctx.font = '400 76px "Great Vibes", Georgia, serif';
-    ctx.fillText(occasion.headline, centerX, 265);
-
-    ctx.fillStyle = '#9db1d4';
-    ctx.font = '500 16px Poppins, sans-serif';
-    ctx.fillText('FOR', centerX, 325);
-
-    ctx.fillStyle = '#f8f3e8';
-    ctx.font = '400 58px "Great Vibes", Georgia, serif';
-    ctx.fillText(payload.name, centerX, 392);
-
-    // Divider line
-    ctx.strokeStyle = pal.accent;
-    ctx.globalAlpha = 0.55;
-    ctx.beginPath();
-    ctx.moveTo(centerX - 130, 428);
-    ctx.lineTo(centerX + 130, 428);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    // Message Lines
-    ctx.fillStyle = '#dce5f7';
-    ctx.font = '300 24px Poppins, sans-serif';
-    const lines = wrapLines(ctx, payload.message, 600).slice(0, 7);
-    let y = 486;
-    lines.forEach((line) => {
-      ctx.fillText(line, centerX, y);
-      y += 38;
-    });
-
-    if (payload.from) {
       ctx.fillStyle = pal.accentBright;
-      ctx.font = '500 22px Poppins, sans-serif';
-      ctx.fillText(`Warmly from ${payload.from}`, centerX, 760);
-    }
+      ctx.font = '400 78px "Great Vibes", Georgia, serif';
+      ctx.fillText(occasion.headline, centerX, 650);
 
-    ctx.fillStyle = pal.accent;
-    ctx.font = '500 18px Poppins, sans-serif';
-    ctx.fillText('Made with Love ❤️', centerX, 825);
+      ctx.fillStyle = '#a7b8d8';
+      ctx.font = '500 16px Poppins, sans-serif';
+      ctx.fillText('FOR', centerX, 710);
+
+      ctx.fillStyle = '#f8f4ec';
+      ctx.font = '400 58px "Great Vibes", Georgia, serif';
+      ctx.fillText(payload.name, centerX, 775);
+
+      ctx.fillStyle = '#d5e0f4';
+      ctx.font = '300 24px Poppins, sans-serif';
+      const lines = wrapLines(ctx, payload.message, 740).slice(0, 7);
+      let y = 855;
+      lines.forEach((line) => {
+        ctx.fillText(line, centerX, y);
+        y += 40;
+      });
+
+      if (payload.from) {
+        ctx.fillStyle = pal.accentBright;
+        ctx.font = '500 22px Poppins, sans-serif';
+        ctx.fillText(`Warmly from ${payload.from}`, centerX, 1175);
+      }
+
+      ctx.fillStyle = pal.accent;
+      ctx.font = '500 18px Poppins, sans-serif';
+      ctx.fillText('Made with Love ❤️', centerX, 1235);
+    } else if (isModern) {
+      const leftX = 110;
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = pal.accent;
+      ctx.font = '600 16px Poppins, sans-serif';
+      ctx.fillText(occasion.eyebrow.toUpperCase(), leftX, 180);
+
+      ctx.fillStyle = pal.accentBright;
+      ctx.font = '700 56px Poppins, sans-serif';
+      ctx.fillText(occasion.headline, leftX, 255);
+
+      ctx.fillStyle = '#a7b8d8';
+      ctx.font = '500 15px Poppins, sans-serif';
+      ctx.fillText('FOR', leftX, 315);
+
+      ctx.fillStyle = '#f8f4ec';
+      ctx.font = '400 52px "Great Vibes", Georgia, serif';
+      ctx.fillText(payload.name, leftX, 378);
+
+      // Accent bar next to message
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(leftX, 425, 5, 220);
+
+      ctx.fillStyle = '#d5e0f4';
+      ctx.font = '300 23px Poppins, sans-serif';
+      const lines = wrapLines(ctx, payload.message, 640).slice(0, 6);
+      let y = 460;
+      lines.forEach((line) => {
+        ctx.fillText(line, leftX + 26, y);
+        y += 38;
+      });
+
+      if (payload.from) {
+        ctx.fillStyle = pal.accentBright;
+        ctx.font = '500 20px Poppins, sans-serif';
+        ctx.fillText(`Warmly from ${payload.from}`, leftX, 740);
+      }
+
+      ctx.fillStyle = pal.accent;
+      ctx.font = '500 18px Poppins, sans-serif';
+      ctx.fillText('Made with Love ❤️', leftX, 815);
+    } else {
+      const centerX = 950;
+      ctx.textAlign = 'center';
+
+      ctx.fillStyle = pal.accent;
+      ctx.font = '600 18px Poppins, sans-serif';
+      ctx.fillText(occasion.eyebrow.toUpperCase(), centerX, 175);
+
+      ctx.fillStyle = pal.accentBright;
+      ctx.font = '400 76px "Great Vibes", Georgia, serif';
+      ctx.fillText(occasion.headline, centerX, 265);
+
+      ctx.fillStyle = '#a7b8d8';
+      ctx.font = '500 16px Poppins, sans-serif';
+      ctx.fillText('FOR', centerX, 325);
+
+      ctx.fillStyle = '#f8f4ec';
+      ctx.font = '400 58px "Great Vibes", Georgia, serif';
+      ctx.fillText(payload.name, centerX, 392);
+
+      ctx.strokeStyle = pal.accent;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(centerX - 130, 428);
+      ctx.lineTo(centerX + 130, 428);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = '#d5e0f4';
+      ctx.font = '300 24px Poppins, sans-serif';
+      const lines = wrapLines(ctx, payload.message, 600).slice(0, 7);
+      let y = 486;
+      lines.forEach((line) => {
+        ctx.fillText(line, centerX, y);
+        y += 38;
+      });
+
+      if (payload.from) {
+        ctx.fillStyle = pal.accentBright;
+        ctx.font = '500 22px Poppins, sans-serif';
+        ctx.fillText(`Warmly from ${payload.from}`, centerX, 760);
+      }
+
+      ctx.fillStyle = pal.accent;
+      ctx.font = '500 18px Poppins, sans-serif';
+      ctx.fillText('Made with Love ❤️', centerX, 825);
+    }
 
     const dataUrl = exportCanvas.toDataURL('image/png');
     const link = document.createElement('a');
-    link.download = `${occasion.id}-card-${payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'greeting'}.png`;
+    const safeName = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'greeting';
+    link.download = `${occasion.id}-${tpl}-card-${safeName}.png`;
     link.href = dataUrl;
     document.body.appendChild(link);
     link.click();

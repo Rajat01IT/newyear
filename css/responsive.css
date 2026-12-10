@@ -1,64 +1,70 @@
 /* ==========================================================================
-   Celebria Studio — Responsive Breakpoints (375px -> 1920px+)
+   Celebria Studio — Responsive Breakpoints (320px -> 1920px+)
    ========================================================================== */
 
 @media (min-width: 640px) {
   .container {
-    padding-inline: 28px;
+    padding-inline: var(--space-5);
   }
 
   .showcase-card-stage {
     grid-template-columns: 0.8fr 1.2fr;
     text-align: left;
-    padding: 26px;
+    padding: var(--space-5);
   }
 
+  .surface-panel,
   .glass-panel {
-    padding: 34px 32px;
+    padding: var(--space-6);
+  }
+
+  .faq-list {
+    grid-template-columns: repeat(2, 1fr);
+    align-items: start;
   }
 }
 
 @media (min-width: 860px) {
   .hero-grid {
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: 44px;
+    grid-template-columns: 1.06fr 0.94fr;
+    gap: var(--space-7);
   }
 
   .personalize-layout {
-    grid-template-columns: 0.78fr 1.22fr;
-    gap: 28px;
+    grid-template-columns: 0.82fr 1.18fr;
+    gap: var(--space-5);
   }
 
   .template-classic .card-inner-frame {
     grid-template-columns: 0.95fr 1.05fr;
-    min-height: 490px;
+    min-height: 480px;
   }
 
   .template-classic .card-visual-pane {
     padding: 36px 24px 36px 36px;
-    border-right: 1px solid rgba(242, 197, 97, 0.16);
+    border-right: var(--border-subtle);
   }
 
   .template-classic .card-content-pane {
-    padding: 46px 46px 46px 38px;
+    padding: 44px 44px 44px 36px;
   }
 
   .template-modern .card-inner-frame {
     grid-template-columns: 1.1fr 0.9fr;
-    min-height: 490px;
+    min-height: 480px;
   }
 
   .template-modern .card-content-pane {
-    padding: 46px 34px 46px 46px;
+    padding: 44px 34px 44px 44px;
   }
 
   .template-modern .card-visual-pane {
     padding: 36px;
-    border-left: 1px solid rgba(242, 197, 97, 0.16);
+    border-left: var(--border-subtle);
   }
 
   .card-visual-pane .occasion-svg {
-    width: 295px;
+    width: 285px;
   }
 }
 
@@ -75,15 +81,15 @@
 
   .nav-menu {
     position: absolute;
-    top: 68px;
+    top: 66px;
     left: 0;
     right: 0;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
-    padding: 18px 20px 22px;
-    background: rgba(5, 11, 27, 0.97);
-    border-bottom: 1px solid rgba(242, 197, 97, 0.25);
+    gap: 10px;
+    padding: 16px 20px 22px;
+    background: rgba(5, 11, 27, 0.98);
+    border-bottom: var(--border-accent);
     display: none;
   }
 
@@ -92,11 +98,12 @@
   }
 
   .nav-link {
-    padding: 8px 4px;
+    padding: 10px 4px;
   }
 
   .btn-nav-cta {
     width: 100%;
+    min-height: 44px;
     text-align: center;
   }
 
@@ -129,17 +136,26 @@
     width: 100%;
   }
 
-  .occasions-grid {
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  .occasions-grid,
+  .featured-occasions-grid {
+    grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
     gap: 12px;
   }
 
   .occasion-card {
-    padding: 16px 12px;
+    padding: 14px 10px;
   }
 
   .occasion-card-art {
-    width: 90px;
-    height: 102px;
+    width: 84px;
+    height: 94px;
+  }
+}
+
+@media (max-width: 350px) {
+  .occasions-grid,
+  .featured-occasions-grid,
+  .featured-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -121,9 +121,9 @@
   }
 
   function getParticleCount() {
-    const base = window.innerWidth < 600 ? 44 : window.innerWidth < 1024 ? 70 : 95;
+    const base = window.innerWidth < 600 ? 34 : window.innerWidth < 1024 ? 56 : 76;
     if (currentMode === 'bats' || currentMode === 'lanterns') return Math.round(base * 0.35);
-    if (currentMode === 'confetti') return Math.round(base * 0.78);
+    if (currentMode === 'confetti') return Math.round(base * 0.75);
     return base;
   }
 
@@ -376,7 +376,7 @@
 
     // Fireworks burst layer
     if (currentMode === 'fireworks') {
-      if (animate && Math.random() < 0.03 && fireworks.length < 4) {
+      if (animate && Math.random() < 0.025 && fireworks.length < 3) {
         spawnFirework();
       }
       for (let g = fireworks.length - 1; g >= 0; g -= 1) {

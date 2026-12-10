@@ -7,9 +7,8 @@
   const MAX_NAME_LENGTH = 60;
   const MAX_MESSAGE_LENGTH = 400;
   const MAX_SENDER_LENGTH = 50;
-  const DEFAULT_TITLE = 'Celebria — Make Every Celebration Special | Personalized Animated Greeting Cards';
+  const DEFAULT_TITLE = 'Celebria — Make Every Celebration Unforgettable | Personalized Greeting Cards';
 
-  // Application State
   const state = {
     view: 'home', // 'home' | 'studio' | 'card'
     step: 1, // 1 | 2 | 3
@@ -40,6 +39,7 @@
 
   const heroPreviewTabs = document.getElementById('hero-preview-tabs');
   const heroPreviewCard = document.getElementById('hero-preview-card');
+  const featuredOccasionsGrid = document.getElementById('featured-occasions-grid');
   const featuredGrid = document.getElementById('featured-grid');
   const homeOccasionsGrid = document.getElementById('home-occasions-grid');
   const homeEmptySearch = document.getElementById('home-empty-search');
@@ -67,6 +67,9 @@
   const personalizeOccasionBadge = document.getElementById('personalize-occasion-badge');
   const personalizeOccasionTitle = document.getElementById('personalize-occasion-title');
   const personalizeTemplateName = document.getElementById('personalize-template-name');
+  const liveMiniRecipient = document.getElementById('live-mini-recipient');
+  const liveMiniMessage = document.getElementById('live-mini-message');
+  const liveMiniSender = document.getElementById('live-mini-sender');
   const quickOccasionSelect = document.getElementById('quick-occasion-select');
   const quickTemplateSelect = document.getElementById('quick-template-select');
   const presetOccasionLabel = document.getElementById('preset-occasion-label');
@@ -87,6 +90,7 @@
   const whatsappShareBtn = document.getElementById('whatsapp-share-btn');
   const nativeShareBtn = document.getElementById('native-share-btn');
   const downloadPngBtn = document.getElementById('download-png-btn');
+  const downloadBtnLabel = document.getElementById('download-btn-label');
   const editCardBtn = document.getElementById('edit-card-btn');
   const resetCardBtn = document.getElementById('reset-card-btn');
   const statusToast = document.getElementById('status-toast');
@@ -95,12 +99,16 @@
   let copyTimer = null;
 
   /* ========================================================================
-     1. Utilities & Safe History Management
+     1. Utilities & Input Sanitization
      ======================================================================== */
 
-  function sanitizeText(value, maxLength) {
+  function sanitizeText(value, maxLength, { allowNewlines = false } = {}) {
     if (typeof value !== 'string') return '';
-    return Array.from(value.trim()).slice(0, maxLength).join('');
+    // Strip ASCII control characters while optionally preserving newlines
+    const cleaned = allowNewlines
+      ? value.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '')
+      : value.replace(/[\u0000-\u001F\u007F]/g, ' ');
+    return Array.from(cleaned.trim()).slice(0, maxLength).join('');
   }
 
   function pushHistory(stateObj, targetUrl) {
@@ -147,10 +155,10 @@
 
     if (viewName === 'home') {
       document.title = DEFAULT_TITLE;
-      animations.applyOccasionTheme(occasions.getById(state.heroPreviewId));
+      animations.applyOccasionTheme(occasions.getById(state.heroPreviewId), { showGarland: false });
     } else if (viewName === 'studio') {
       document.title = DEFAULT_TITLE;
-      animations.applyOccasionTheme(occasions.getById(state.occasionId));
+      animations.applyOccasionTheme(occasions.getById(state.occasionId), { showGarland: false });
     }
 
     closeMobileNav();
@@ -196,7 +204,7 @@
   }
 
   /* ========================================================================
-     3. Homepage Rendering (Hero Showcase, Featured Designs, All Occasions)
+     3. Homepage Rendering
      ======================================================================== */
 
   function renderHeroShowcase() {
@@ -217,7 +225,7 @@
         state.heroPreviewId = id;
         renderHeroShowcase();
         if (state.view === 'home') {
-          animations.applyOccasionTheme(occ);
+          animations.applyOccasionTheme(occ, { showGarland: false });
         }
       });
       heroPreviewTabs.appendChild(btn);
@@ -244,12 +252,41 @@
     });
   }
 
+  function renderFeaturedOccasions() {
+    if (!featuredOccasionsGrid) return;
+    const spotlightIds = ['christmas', 'diwali', 'eid-al-adha', 'birthday'];
+    featuredOccasionsGrid.innerHTML = '';
+
+    spotlightIds.forEach((id) => {
+      const occ = occasions.getById(id);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'spotlight-card';
+      card.innerHTML = `
+        <div class="spotlight-head">
+          <div class="spotlight-art" aria-hidden="true">${occasions.getIllustration(occ.id, `spot-${occ.id}`)}</div>
+          <div>
+            <span class="spotlight-badge"></span>
+            <h3 class="spotlight-title"></h3>
+          </div>
+        </div>
+        <p class="spotlight-desc"></p>
+      `;
+
+      card.querySelector('.spotlight-badge').textContent = occ.badge;
+      card.querySelector('.spotlight-title').textContent = occ.name;
+      card.querySelector('.spotlight-desc').textContent = occ.tagline;
+      card.addEventListener('click', () => openStudioAt(occ.id, 'classic', 2));
+      featuredOccasionsGrid.appendChild(card);
+    });
+  }
+
   function renderFeaturedDesigns() {
     if (!featuredGrid) return;
     const featured = [
       { occasionId: 'christmas', templateId: 'classic', label: 'Classic Holiday Tree' },
       { occasionId: 'diwali', templateId: 'premium', label: 'Royal Diya Showcase' },
-      { occasionId: 'eid-al-adha', templateId: 'modern', label: 'Crescent & Lantern' },
+      { occasionId: 'eid-al-adha', templateId: 'modern', label: 'Crescent & Lantern Editorial' },
       { occasionId: 'birthday', templateId: 'premium', label: 'Confetti Cake Celebration' },
       { occasionId: 'wedding', templateId: 'classic', label: 'Botanical Floral Arch' },
       { occasionId: 'new-year', templateId: 'modern', label: 'Midnight Fireworks' },
@@ -337,7 +374,7 @@
   }
 
   /* ========================================================================
-     4. Studio Steps 1, 2, 3 Rendering
+     4. Studio Steps 1, 2, 3 Rendering & Live Mini-Preview
      ======================================================================== */
 
   function renderStudioOccasions() {
@@ -349,7 +386,7 @@
       const isSelected = occ.id === state.occasionId;
       const node = buildOccasionCardNode(occ, `studio-${occ.id}`, isSelected, () => {
         state.occasionId = occ.id;
-        animations.applyOccasionTheme(occ);
+        animations.applyOccasionTheme(occ, { showGarland: false });
         goToStep(2);
       });
       studioOccasionsGrid.appendChild(node);
@@ -410,18 +447,40 @@
     }
   }
 
+  function updateLiveMiniPreview() {
+    const occ = occasions.getById(state.occasionId);
+    const typedName = sanitizeText(nameInput.value, MAX_NAME_LENGTH);
+    const typedMsg = sanitizeText(messageInput.value, MAX_MESSAGE_LENGTH, { allowNewlines: true });
+    const typedFrom = sanitizeText(senderInput ? senderInput.value : '', MAX_SENDER_LENGTH);
+
+    if (liveMiniRecipient) {
+      liveMiniRecipient.textContent = typedName ? `For ${typedName}` : 'For Recipient';
+    }
+    if (liveMiniMessage) {
+      liveMiniMessage.textContent = typedMsg || occ.presets[0];
+    }
+    if (liveMiniSender) {
+      if (typedFrom) {
+        liveMiniSender.textContent = `Warmly from ${typedFrom}`;
+        liveMiniSender.hidden = false;
+      } else {
+        liveMiniSender.hidden = true;
+      }
+    }
+  }
+
   function renderStep3Personalize() {
     populateSelectOptions();
     const occ = occasions.getById(state.occasionId);
     const tpl = templates.getById(state.templateId);
 
-    animations.applyOccasionTheme(occ);
+    animations.applyOccasionTheme(occ, { showGarland: false });
 
     if (personalizeArtwork) {
       personalizeArtwork.innerHTML = occasions.getIllustration(occ.id, 'step3');
     }
     if (personalizeOccasionBadge) personalizeOccasionBadge.textContent = occ.badge;
-    if (personalizeOccasionTitle) personalizeOccasionTitle.textContent = occ.name;
+    if (personalizeOccasionTitle) personalizeOccasionTitle.textContent = occ.headline;
     if (personalizeTemplateName) personalizeTemplateName.textContent = tpl.label;
     if (presetOccasionLabel) presetOccasionLabel.textContent = occ.name;
 
@@ -439,12 +498,15 @@
         chip.addEventListener('click', () => {
           messageInput.value = presetText;
           updateCharCount();
+          updateLiveMiniPreview();
           clearFieldError(messageInput, messageError);
           messageInput.focus();
         });
         presetChipsContainer.appendChild(chip);
       });
     }
+
+    updateLiveMiniPreview();
   }
 
   /* ========================================================================
@@ -470,7 +532,7 @@
 
   function validateForm() {
     const name = sanitizeText(nameInput.value, MAX_NAME_LENGTH);
-    const message = sanitizeText(messageInput.value, MAX_MESSAGE_LENGTH);
+    const message = sanitizeText(messageInput.value, MAX_MESSAGE_LENGTH, { allowNewlines: true });
     const from = sanitizeText(senderInput ? senderInput.value : '', MAX_SENDER_LENGTH);
 
     let firstInvalid = null;
@@ -510,7 +572,7 @@
       occasionId: validOccasion.id,
       templateId: validTemplate.id,
       name: sanitizeText(payload.name, MAX_NAME_LENGTH),
-      message: sanitizeText(payload.message, MAX_MESSAGE_LENGTH),
+      message: sanitizeText(payload.message, MAX_MESSAGE_LENGTH, { allowNewlines: true }),
       from: sanitizeText(payload.from || '', MAX_SENDER_LENGTH),
     };
 
@@ -519,6 +581,7 @@
     state.lastPayload = normalized;
     state.shareUrl = sharing.buildShareUrl(normalized);
 
+    switchView('card');
     cardGenerator.render(greetingCardEl, normalized);
 
     if (whatsappShareBtn) {
@@ -533,41 +596,65 @@
 
     copyLinkBtn.classList.remove('is-copied');
     copyBtnLabel.textContent = 'Copy Card Link';
-    switchView('card');
   }
 
   /* ========================================================================
-     6. URL Query Parameter Parsing (Backwards Compatible with Christmas Links)
+     6. Resilient URL Parameter Parsing (Backwards Compatible with Christmas)
      ======================================================================== */
 
   function readPayloadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const rawOccasion = (params.get('occasion') || '').trim().toLowerCase();
-    const rawTemplate = (params.get('template') || '').trim().toLowerCase();
-    const name = sanitizeText(params.get('name') || '', MAX_NAME_LENGTH);
-    const message = sanitizeText(params.get('message') || '', MAX_MESSAGE_LENGTH);
-    const from = sanitizeText(params.get('from') || '', MAX_SENDER_LENGTH);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawOccasion = (params.get('occasion') || '').trim().toLowerCase();
+      const rawTemplate = (params.get('template') || '').trim().toLowerCase();
+      const name = sanitizeText(params.get('name') || '', MAX_NAME_LENGTH);
+      const message = sanitizeText(params.get('message') || '', MAX_MESSAGE_LENGTH, { allowNewlines: true });
+      const from = sanitizeText(params.get('from') || '', MAX_SENDER_LENGTH);
 
-    // Preserve backwards compatibility: ?name=...&message=... defaults to Christmas + Classic
-    const occasionId = occasions.has(rawOccasion) ? rawOccasion : 'christmas';
-    const templateId = templates.has(rawTemplate) ? rawTemplate : 'classic';
+      const occasionId = occasions.has(rawOccasion) ? rawOccasion : 'christmas';
+      const templateId = templates.has(rawTemplate) ? rawTemplate : 'classic';
 
-    return {
-      hasOccasionParam: Boolean(rawOccasion),
-      occasionId,
-      templateId,
-      name,
-      message,
-      from,
-    };
+      return {
+        hasOccasionParam: Boolean(rawOccasion),
+        occasionId,
+        templateId,
+        name,
+        message,
+        from,
+      };
+    } catch {
+      return {
+        hasOccasionParam: false,
+        occasionId: 'christmas',
+        templateId: 'classic',
+        name: '',
+        message: '',
+        from: '',
+      };
+    }
   }
 
   /* ========================================================================
-     7. Event Wiring
+     7. Accessible Keyboard Tab Navigation & Event Wiring
      ======================================================================== */
 
+  function enableTablistKeyboard(tablistEl) {
+    if (!tablistEl) return;
+    tablistEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+      const currentIdx = tabs.indexOf(document.activeElement);
+      if (currentIdx === -1 || tabs.length === 0) return;
+
+      e.preventDefault();
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+      const nextTab = tabs[(currentIdx + delta + tabs.length) % tabs.length];
+      nextTab.focus();
+      nextTab.click();
+    });
+  }
+
   function bindEvents() {
-    // Mobile Navigation Drawer
     if (navToggle && navMenu) {
       navToggle.addEventListener('click', () => {
         const isOpen = navMenu.classList.toggle('is-open');
@@ -601,12 +688,8 @@
     if (heroCreateBtn) heroCreateBtn.addEventListener('click', () => openStudioAt(state.heroPreviewId || 'christmas', 'classic', 1));
     if (footerCreateBtn) footerCreateBtn.addEventListener('click', () => openStudioAt('christmas', 'classic', 1));
     if (studioHomeBtn) studioHomeBtn.addEventListener('click', () => switchView('home', { pushCleanUrl: true }));
+    if (heroExploreLink) heroExploreLink.addEventListener('click', () => closeMobileNav());
 
-    if (heroExploreLink) {
-      heroExploreLink.addEventListener('click', () => closeMobileNav());
-    }
-
-    // Footer Category Quick Links
     document.querySelectorAll('[data-footer-category]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const cat = btn.getAttribute('data-footer-category');
@@ -625,7 +708,6 @@
       });
     });
 
-    // Homepage Search & Tabs
     if (occasionSearchInput) {
       occasionSearchInput.addEventListener('input', () => {
         state.homeSearch = occasionSearchInput.value;
@@ -645,9 +727,9 @@
         });
         renderHomeOccasions();
       });
+      enableTablistKeyboard(homeCategoryTabs);
     }
 
-    // Studio Search & Tabs
     if (studioOccasionSearch) {
       studioOccasionSearch.addEventListener('input', () => {
         state.studioSearch = studioOccasionSearch.value;
@@ -667,9 +749,11 @@
         });
         renderStudioOccasions();
       });
+      enableTablistKeyboard(studioCategoryTabs);
     }
 
-    // Stepper Buttons
+    enableTablistKeyboard(heroPreviewTabs);
+
     if (stepperEl) {
       stepperEl.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-step-target]');
@@ -685,7 +769,6 @@
     if (step2NextBtn) step2NextBtn.addEventListener('click', () => goToStep(3));
     if (step3BackBtn) step3BackBtn.addEventListener('click', () => goToStep(2));
 
-    // Step 3 Quick Occasion & Template Switchers
     if (quickOccasionSelect) {
       quickOccasionSelect.addEventListener('change', () => {
         state.occasionId = quickOccasionSelect.value;
@@ -700,15 +783,20 @@
       });
     }
 
-    // Form Inputs & Submission
     nameInput.addEventListener('input', () => {
       if (nameInput.value.trim()) clearFieldError(nameInput, nameError);
+      updateLiveMiniPreview();
     });
 
     messageInput.addEventListener('input', () => {
       updateCharCount();
       if (messageInput.value.trim()) clearFieldError(messageInput, messageError);
+      updateLiveMiniPreview();
     });
+
+    if (senderInput) {
+      senderInput.addEventListener('input', updateLiveMiniPreview);
+    }
 
     cardForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -717,7 +805,6 @@
       showGeneratedCard(validated, { updateHistory: true });
     });
 
-    // Sharing Toolbar Actions
     copyLinkBtn.addEventListener('click', async () => {
       try {
         await sharing.copyToClipboard(state.shareUrl);
@@ -756,12 +843,14 @@
         if (!state.lastPayload) return;
         try {
           downloadPngBtn.disabled = true;
+          if (downloadBtnLabel) downloadBtnLabel.textContent = 'Generating PNG...';
           await sharing.downloadCardAsPng(state.lastPayload);
           showToast('High-resolution PNG card downloaded!');
         } catch {
           showToast('PNG export could not complete on this browser.', true);
         } finally {
           downloadPngBtn.disabled = false;
+          if (downloadBtnLabel) downloadBtnLabel.textContent = 'Download PNG';
         }
       });
     }
@@ -783,7 +872,6 @@
       pushHistory({ view: 'studio' }, sharing.buildCleanBaseUrl());
     });
 
-    // Browser Back / Forward Handling
     window.addEventListener('popstate', () => {
       const parsed = readPayloadFromUrl();
       if (parsed.name && parsed.message) {
@@ -801,13 +889,13 @@
   function init() {
     animations.init();
     renderHeroShowcase();
+    renderFeaturedOccasions();
     renderFeaturedDesigns();
     renderHomeOccasions();
     bindEvents();
 
     const parsed = readPayloadFromUrl();
     if (parsed.name && parsed.message) {
-      // Pre-fill form fields in case user clicks "Edit Card"
       nameInput.value = parsed.name;
       messageInput.value = parsed.message;
       if (senderInput) senderInput.value = parsed.from;
